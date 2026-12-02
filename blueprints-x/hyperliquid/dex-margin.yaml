@@ -4,9 +4,8 @@
 # never leaves the Safe's own HyperCore account. Encoded by the audited CalldataEncoder (see
 # withdraw.yaml).
 #
-# TO CONFIRM LIVE before release (HIP3-DESIGN-2026-12-01 section 7): the uint32 word for the
-# default perp dex (0 assumed; spot is 4294967295) and the amount unit for perp-dex to perp-dex
-# moves (perp USD, 6 decimals, assumed).
+# PROVEN LIVE 2026-12-02 on a mainnet HyperEVM Safe: the default perp dex is word 0 (spot is
+# 4294967295), and the amount is USDC token wei, 8 decimals (500000000 moved exactly 5 USDC).
 protocol: hyperliquid
 constants:
   core_writer:
@@ -51,8 +50,9 @@ actions:
     input_slots:
       amount:
         type: uint256
-        description: USDC amount to move from the default perp dex to the HIP-3 dex, in perp
-          USD units (6 decimals, 1 USDC = 1000000). Stays in the Safe's own account.
+        description: USDC amount to move from the default perp dex to the HIP-3 dex, in USDC
+          token wei (8 decimals, 1 USDC = 100000000), like a withdrawal and NOT the 6-decimal
+          perp USD unit of deposit and transfer. Stays in the Safe's own account.
   move_usdc_from_dex:
     calls:
     - description: Encode the USDC move from the HIP-3 dex back to the default perp dex (CoreWriter action 13)
@@ -83,5 +83,6 @@ actions:
     input_slots:
       amount:
         type: uint256
-        description: USDC amount to move from the HIP-3 dex back to the default perp dex, in perp
-          USD units (6 decimals, 1 USDC = 1000000). Stays in the Safe's own account.
+        description: USDC amount to move from the HIP-3 dex back to the default perp dex, in USDC
+          token wei (8 decimals, 1 USDC = 100000000), like a withdrawal and NOT the 6-decimal
+          perp USD unit of deposit and transfer. Stays in the Safe's own account.
