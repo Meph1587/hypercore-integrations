@@ -1,0 +1,87 @@
+# Move USDC between the Safe's default perp dex and ONE HIP-3 perp dex (CoreWriter action 13,
+# sendAsset). HIP-3 dexes margin separately; only the collateral token (USDC, token 0) moves.
+# The destination is the Safe itself (`${config.caliber_address}` in the instruction), so value
+# never leaves the Safe's own HyperCore account. Encoded by the audited CalldataEncoder (see
+# withdraw.yaml).
+#
+# TO CONFIRM LIVE before release (HIP3-DESIGN-2026-12-01 section 7): the uint32 word for the
+# default perp dex (0 assumed; spot is 4294967295) and the amount unit for perp-dex to perp-dex
+# moves (perp USD, 6 decimals, assumed).
+protocol: hyperliquid
+constants:
+  core_writer:
+    type: address
+    value: '0x3333333333333333333333333333333333333333'
+  calldata_encoder:
+    type: address
+    value: '0x6843d773eE6D6F173428EEa127b5a16E09cB041b'
+inputs:
+  destination:
+    type: address
+  dex:
+    type: uint256
+actions:
+  move_usdc_to_dex:
+    calls:
+    - description: Encode the USDC move from the default perp dex to the HIP-3 dex (CoreWriter action 13)
+      target: ${constants.calldata_encoder}
+      selector: hlSendAsset_4000567e92(address,address,uint32,uint32,uint64,uint64) # 0x0100000d
+      parameters:
+      - type: address
+        value: ${inputs.destination}
+      - type: address
+        value: '0x0000000000000000000000000000000000000000'
+      - type: uint256
+        value: '0'
+      - type: uint256
+        value: ${inputs.dex}
+      - type: uint256
+        value: '0'
+      - type: uint256
+        value: ${input_slots.amount}
+      return:
+        name: encoded_action
+        type: bytes
+    - description: Move the USDC to the HIP-3 dex via CoreWriter
+      target: ${constants.core_writer}
+      selector: sendRawAction(bytes)
+      parameters:
+      - type: bytes
+        value: ${returns.encoded_action}
+    input_slots:
+      amount:
+        type: uint256
+        description: USDC amount to move from the default perp dex to the HIP-3 dex, in perp
+          USD units (6 decimals, 1 USDC = 1000000). Stays in the Safe's own account.
+  move_usdc_from_dex:
+    calls:
+    - description: Encode the USDC move from the HIP-3 dex back to the default perp dex (CoreWriter action 13)
+      target: ${constants.calldata_encoder}
+      selector: hlSendAsset_4000567e92(address,address,uint32,uint32,uint64,uint64) # 0x0100000d
+      parameters:
+      - type: address
+        value: ${inputs.destination}
+      - type: address
+        value: '0x0000000000000000000000000000000000000000'
+      - type: uint256
+        value: ${inputs.dex}
+      - type: uint256
+        value: '0'
+      - type: uint256
+        value: '0'
+      - type: uint256
+        value: ${input_slots.amount}
+      return:
+        name: encoded_action
+        type: bytes
+    - description: Move the USDC back to the default perp dex via CoreWriter
+      target: ${constants.core_writer}
+      selector: sendRawAction(bytes)
+      parameters:
+      - type: bytes
+        value: ${returns.encoded_action}
+    input_slots:
+      amount:
+        type: uint256
+        description: USDC amount to move from the HIP-3 dex back to the default perp dex, in perp
+          USD units (6 decimals, 1 USDC = 1000000). Stays in the Safe's own account.

@@ -3,15 +3,21 @@ constants:
   core_writer:
     type: address
     value: '0x3333333333333333333333333333333333333333'
-  hyperliquid_helper:
+  # Audited CalldataEncoder (dialecticch/calldata-encoder, CREATE2; runtime code hash
+  # 0xbec230991fca2c717f5f6efd5db938ee4d193b9bb5d936af75e6cae3af334966). It returns
+  # selector || abi.encode(args); each selector below is mined so that it equals the
+  # CoreWriter header 0x01 || uint24(actionId). Bytes measured identical to the previous
+  # HyperliquidHelper output (2026-12-01). Same calls as MakinaHQ/config@ba9b64cb
+  # blueprints-x/hyperliquid; input slot names kept for Orbit.
+  calldata_encoder:
     type: address
-    value: '0x694B33EC7Ae7f9F402F2b5FC17063C03222f5809'
+    value: '0x6843d773eE6D6F173428EEa127b5a16E09cB041b'
 actions:
   transfer_usdc_spot_to_perp:
     calls:
     - description: Encode USD class transfer action (spot -> perp)
-      target: ${constants.hyperliquid_helper}
-      selector: encodeUsdClassTransfer(uint64,bool)
+      target: ${constants.calldata_encoder}
+      selector: hlUsdClassTransfer_4005d9c16d(uint64,bool) # 0x01000007
       parameters:
       - type: uint256
         value: ${input_slots.transfer_amount}
@@ -34,8 +40,8 @@ actions:
   transfer_usdc_perp_to_spot:
     calls:
     - description: Encode USD class transfer action (perp -> spot)
-      target: ${constants.hyperliquid_helper}
-      selector: encodeUsdClassTransfer(uint64,bool)
+      target: ${constants.calldata_encoder}
+      selector: hlUsdClassTransfer_4005d9c16d(uint64,bool) # 0x01000007
       parameters:
       - type: uint256
         value: ${input_slots.transfer_amount}
